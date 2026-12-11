@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Likkle Bit Temp Log</title>
+<meta name="theme-color" content="#277A3D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{
+  --bg:#FDF3DC; --card:#FFF9EA; --card2:#F8E6B0; --fg:#2B2118; --muted:#6B5636;
+  --green:#277A3D; --green-ink:#FFFFFF; --mustard:#E8960A; --rust:#B4410A; --line:#E3B95F;
+  --ok:#277A3D; --warn:#B4410A; --danger:#B3261E; --chip:#F3DCA0;
+  --ok-bg:#E2F1DF; --warn-bg:#FBE3C8; --danger-bg:#F8D7D2;
+  --f-display:'Fredoka','Poppins',system-ui,sans-serif; --f-body:'Poppins',system-ui,sans-serif;
+  --logo-light:block; --logo-dark:none;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13241A; --card:#1B3224; --card2:#244230; --fg:#FBEFD0; --muted:#C5B98F;
+    --green:#5CC079; --green-ink:#10200F; --mustard:#F3B33D; --rust:#FF9A63; --line:#3B5A44;
+    --ok:#7ADB96; --warn:#FFB07E; --danger:#FF8A80; --chip:#2B4A37;
+    --ok-bg:#1F3D29; --warn-bg:#3D2B1C; --danger-bg:#3F1F1C;
+    --logo-light:none; --logo-dark:block; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13241A; --card:#1B3224; --card2:#244230; --fg:#FBEFD0; --muted:#C5B98F;
+  --green:#5CC079; --green-ink:#10200F; --mustard:#F3B33D; --rust:#FF9A63; --line:#3B5A44;
+  --ok:#7ADB96; --warn:#FFB07E; --danger:#FF8A80; --chip:#2B4A37;
+  --ok-bg:#1F3D29; --warn-bg:#3D2B1C; --danger-bg:#3F1F1C;
+  --logo-light:none; --logo-dark:block; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{max-width:1100px;margin:0 auto;padding:0 16px 120px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 6px}
+.topbar img{height:44px;width:auto}
+.wordmark{font-family:'Fredoka',sans-serif;font-weight:600;font-size:1.7rem;letter-spacing:.01em}
+.logo-l{display:var(--logo-light)} .logo-d{display:var(--logo-dark)}
+.site{font-family:var(--f-display);font-weight:600;font-size:.95rem;color:var(--muted);text-align:right;line-height:1.2}
+.hero{padding:10px 0 4px}
+.ht{font-family:var(--f-display);font-weight:600;font-size:2.2rem;line-height:1.05}
+.ht .r{color:var(--green)}
+.hero-sub{font-size:.8rem;color:var(--muted);margin-top:4px}
+.law{background:var(--card);border-left:4px solid var(--mustard);border-radius:10px;padding:10px 14px;font-size:.78rem;color:var(--muted);line-height:1.55;margin:12px 0}
+.law strong{color:var(--fg)}
+.setup{background:var(--warn-bg);border:1px solid var(--warn);color:var(--fg);border-radius:10px;padding:12px 14px;font-size:.85rem;margin:12px 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:600;font-size:.88rem;display:flex;align-items:center;gap:8px}
+.tab.on{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+.tab-ct{font-size:.72rem;font-weight:500;opacity:.85}
+.session-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 0}
+.session-lbl{font-size:.8rem;font-weight:600;color:var(--muted)}
+.sess-btns{display:flex;gap:6px}
+.sess-btn{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:.85rem}
+.sess-btn.on{background:var(--mustard);border-color:var(--mustard);color:#2B2118}
+.txt-input,.mod-input,.mod-select,.action-inp{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;font-size:.92rem}
+.txt-input:focus,.mod-input:focus,.mod-select:focus,.action-inp:focus,.temp-inp:focus{outline:2px solid var(--green);outline-offset:1px}
+.unit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.unit-card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.unit-card.ok{border-color:var(--ok)} .unit-card.warn{border-color:var(--warn)} .unit-card.danger{border-color:var(--danger)}
+.unit-hdr{background:var(--card2);padding:10px 14px}
+.unit-name{font-family:var(--f-display);font-weight:600;font-size:1.05rem}
+.unit-type{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:2px}
+.unit-limit{font-size:.74rem;color:var(--muted);margin-top:2px}
+.unit-body{padding:12px 14px}
+.temp-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.temp-wrap{display:flex;align-items:center;gap:6px;flex:1}
+.temp-inp{width:100%;font-size:1.6rem;font-weight:700;text-align:center;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px}
+.temp-inp.ok{color:var(--ok);border-color:var(--ok)} .temp-inp.warn{color:var(--warn);border-color:var(--warn)} .temp-inp.danger{color:var(--danger);border-color:var(--danger)}
+.temp-inp:disabled{opacity:.7}
+.temp-unit{font-weight:600;color:var(--muted)}
+.status-chip{font-size:.72rem;font-weight:700;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.chip-ok{background:var(--ok-bg);color:var(--ok)} .chip-warn{background:var(--warn-bg);color:var(--warn)} .chip-danger{background:var(--danger-bg);color:var(--danger)} .chip-empty{background:var(--chip);color:var(--muted)}
+.action-lbl,.field-label{display:block;font-size:.76rem;font-weight:700;color:var(--warn);margin:8px 0 4px}
+.field-label{color:var(--muted)}
+.action-inp{height:60px;resize:vertical}
+.log-btn{width:100%;margin-top:10px;background:var(--green);color:var(--green-ink);border:0;border-radius:10px;padding:11px;font-weight:700;cursor:pointer}
+.log-btn:disabled{opacity:.45;cursor:not-allowed}
+.log-btn.logged{background:var(--chip);color:var(--ok);opacity:1}
+.last-log{font-size:.7rem;color:var(--muted);margin-top:8px}
+.submit-bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:14px;align-items:center;flex-wrap:wrap;z-index:5}
+.submit-sum{font-size:.85rem}
+.submit-all{background:var(--rust);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer}
+.submit-all:disabled{opacity:.45;cursor:not-allowed}
+.mod-form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:14px 0}
+.mod-field-lbl{font-size:.76rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+.mod-banner{background:var(--card2);border-radius:10px;padding:10px 14px;font-size:.85rem;margin-bottom:10px}
+.mod-section-hdr{font-family:var(--f-display);font-weight:600;font-size:1rem;margin:16px 0 8px}
+.mod-card{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.mod-card.warn{border-color:var(--warn)}
+.mod-card-hdr{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.mod-card-title{font-weight:700}
+.mod-card-sub{font-size:.75rem;color:var(--muted)}
+.mod-pill{font-size:.72rem;font-weight:700;border-radius:999px;padding:4px 10px}
+.mod-pill.green{background:var(--ok-bg);color:var(--ok)} .mod-pill.red{background:var(--danger-bg);color:var(--danger)}
+.mod-actions{margin-top:12px}
+.mod-btn{background:var(--green);color:var(--green-ink);border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer}
+.mod-btn:disabled{opacity:.5}
+.mod-empty,.empty-state{color:var(--muted);font-size:.85rem;padding:14px 0}
+.h-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.h-name{font-weight:700;font-size:.88rem}
+.h-meta{font-size:.74rem;color:var(--muted)}
+.h-temp{font-weight:800;font-size:1.1rem}
+.h-temp.ok{color:var(--ok)} .h-temp.warn{color:var(--warn)} .h-temp.danger{color:var(--danger)}
+.foot{font-size:.72rem;color:var(--muted);text-align:center;margin-top:28px}
+@media (max-width:520px){.ht{font-size:1.8rem}.topbar img{height:36px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ============================================================
+// SITE SETTINGS — edit these
+// ============================================================
+const SITE_NAME='Likkle Bit · Chip Shop BXTN'
+const SUPABASE_URL='https://yiyjptjzpnkjxqpgycsk.supabase.co'
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlpeWpwdGp6cG5ranhxcGd5Y3NrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY3Mjc0MTYsImV4cCI6MjA5MjMwMzQxNn0.DNHJ3e9qR0EQV3we-1f36RJPtg9fL42BZqn6jnvLVeI'
+const TEMP_TABLE='likklebit_temperature_logs'
+const CAL_TABLE='likklebit_probe_calibration_logs'
+
+// Units: id must be unique and never reused. area makes the tabs (e.g. 'kitchen', 'bar').
+// Fridges: max = target, warn = reading at/above which it's flagged for action (legal max 8°C).
+// Freezers: max = target (-18), warn = reading above which it's flagged for action.
+// To retire a unit, add retired:true (keeps its old readings readable in History).
+const UNITS=[
+  {
+   "id": "lb-1",
+   "name": "Fridge 1: Raw Meat",
+   "num": 1,
+   "area": "kitchen",
+   "type": "fridge",
+   "max": 5,
+   "legalMax": 8,
+   "warn": 7,
+   "note": "Keep below 7°C"
+  },
+  {
+   "id": "lb-2",
+   "name": "Fridge 2: Pass",
+   "num": 2,
+   "area": "kitchen",
+   "type": "fridge",
+   "max": 5,
+   "legalMax": 8,
+   "warn": 7,
+   "note": "Keep below 7°C"
+  },
+  {
+   "id": "lb-3",
+   "name": "Fridge 3: Takeaway Counter",
+   "num": 3,
+   "area": "kitchen",
+   "type": "fridge",
+   "max": 5,
+   "legalMax": 8,
+   "warn": 7,
+   "note": "Keep below 7°C"
+  },
+  {
+   "id": "lb-4",
+   "name": "Freezer",
+   "num": 4,
+   "area": "kitchen",
+   "type": "freezer",
+   "max": -18,
+   "legalMax": -18,
+   "warn": -15,
+   "note": "Keep at or below -18°C"
+  }
+]
+const AREA_LABELS={kitchen:'🍳 Kitchen',bar:'🍹 Bar',cellar:'📦 Cellar',storage:'📦 Storage'}
+
+// ============================================================
+const CONFIGURED=!SUPABASE_URL.startsWith('__')
+const db=CONFIGURED?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null
+
+function el(tag,cls){const e=document.createElement(tag);if(cls)e.className=cls;return e}
+function localDateStr(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${dd}`}
+function todayStr(){return localDateStr(new Date())}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function modField(lbl,inputEl){const w=el('div','mod-field');const l=el('div','mod-field-lbl');l.textContent=lbl;w.appendChild(l);w.appendChild(inputEl);return w}
+function modInput(value,onInput,placeholder,type){const i=el('input','mod-input');i.type=type||'text';i.value=value||'';if(placeholder)i.placeholder=placeholder;i.oninput=e=>onInput(e.target.value);return i}
+function modSelect(value,options,onChange){const s=el('select','mod-select');options.forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;if(value===v)o.selected=true;s.appendChild(o)});s.onchange=e=>onChange(e.target.value);return s}
+function areaLabel(a){return AREA_LABELS[a]||(a.charAt(0).toUpperCase()+a.slice(1))}
+const AREAS=[...new Set(UNITS.filter(u=>!u.retired).map(u=>u.area))]
+
+const STAFF_KEY='likklebit-temps-staff'
+let savedStaff='';try{savedStaff=localStorage.getItem(STAFF_KEY)||''}catch(e){}
+const G={temps:{tab:AREAS[0]||'history',session:'',staffName:savedStaff,readings:{},actions:{},submitted:{},unitHist:{},histFrom:'',histTo:'',histArea:'all',histLoaded:false,histLoading:false,histRows:[],calDraft:{probe_name:'',ice_temp:'',boil_temp:'',staff_name:savedStaff,notes:'',corrective_action:''},calItems:[],calLoaded:false,calLoading:false,calSaving:false}}
+
+let updateSubmit=()=>{}
+function getTempStatus(unit,val){
+  if(val===''||val===null||val===undefined)return'empty'
+  const n=parseFloat(val);if(isNaN(n))return'empty'
+  if(unit.type==='freezer')return n<=unit.max?'ok':n>unit.warn?'danger':'warn'
+  return n<=unit.max?'ok':n>=unit.warn?'danger':'warn'
+}
+
+function render(){
+  const app=document.getElementById('app')
+  const ae=document.activeElement
+  app.innerHTML=''
+  const top=el('div','topbar')
+  top.innerHTML=`<div class="wordmark">Likkle Bit</div><div class="site">${esc(SITE_NAME)}</div>`
+  app.appendChild(top)
+  renderTemps(app)
+  const f=el('div','foot');f.textContent=`${SITE_NAME} · Temperature records kept for at least 3 months`;app.appendChild(f)
+}
+
+function renderTemps(app){
+  const T=G.temps
+  const h=new Date().getHours()
+  if(!T.session)T.session=h<11?'Opening':h<16?'Midday':'Closing'
+  const units=UNITS.filter(u=>u.area===T.tab&&!u.retired)
+  const logged=units.filter(u=>T.submitted[u.id]).length
+
+  const hero=el('div','hero')
+  hero.innerHTML=`<div class="ht">Temp <span class="r">Log</span></div><div class="hero-sub">UK Food Safety — Every Service — All times UK</div>`
+  app.appendChild(hero)
+
+  if(!CONFIGURED){const s=el('div','setup');s.innerHTML='<strong>Not connected to the database yet.</strong> Readings can\'t be saved until the Supabase details are added to the site settings.';app.appendChild(s)}
+
+  const lb=el('div','law')
+  lb.innerHTML='<strong>UK Law:</strong> Chilled food ≤8°C (best ≤5°C) · Frozen ≤-18°C · Log every service · Keep records 3 months minimum'
+  app.appendChild(lb)
+
+  const sbar=el('div','session-bar')
+  const sl=el('div','session-lbl');sl.textContent='Service:'
+  const sbtns=el('div','sess-btns')
+  ;['Opening','Midday','Closing'].forEach(s=>{
+    const b=el('button','sess-btn'+(T.session===s?' on':''));b.textContent=s
+    b.onclick=()=>{T.session=s;render()};sbtns.appendChild(b)
+  })
+  const sl2=el('div','session-lbl');sl2.textContent='Logged by:'
+  const sinp=el('input','txt-input');sinp.placeholder='Your name…';sinp.value=T.staffName;sinp.style.cssText='max-width:200px;flex:none'
+  sinp.oninput=e=>{T.staffName=e.target.value;try{localStorage.setItem(STAFF_KEY,e.target.value)}catch(err){}}
+  sbar.appendChild(sl);sbar.appendChild(sbtns);sbar.appendChild(sl2);sbar.appendChild(sinp)
+
+  const tabs=el('div','tabs')
+  AREAS.forEach(key=>{
+    const t=el('button','tab'+(T.tab===key?' on':''))
+    const items=UNITS.filter(u=>u.area===key&&!u.retired)
+    const d=items.filter(u=>T.submitted[u.id]).length
+    t.innerHTML=`${areaLabel(key)}<span class="tab-ct">${d}/${items.length} logged</span>`
+    t.onclick=()=>{T.tab=key;render()};tabs.appendChild(t)
+  })
+  const calTab=el('button','tab'+(T.tab==='calibration'?' on':''));calTab.textContent='🌡️ Calibration'
+  calTab.onclick=()=>{T.tab='calibration';render()};tabs.appendChild(calTab)
+  const histTab=el('button','tab'+(T.tab==='history'?' on':''));histTab.textContent='📜 History'
+  histTab.onclick=()=>{T.tab='history';render()};tabs.appendChild(histTab)
+  app.appendChild(tabs)
+
+  if(T.tab==='calibration'){tempsRenderCalibration(app,T);return}
+  if(T.tab==='history'){tempsRenderHistory(app,T);return}
+  app.appendChild(sbar)
+
+  const grid=el('div','unit-grid')
+  units.forEach(unit=>{
+    const val=T.readings[unit.id]
+    const action=T.actions[unit.id]||''
+    const s=getTempStatus(unit,val)
+    const isLogged=!!T.submitted[unit.id]
+    const card=el('div','unit-card'+(s!=='empty'?' '+s:''))
+
+    const uhdr=el('div','unit-hdr')
+    uhdr.innerHTML=`<div class="unit-name">${unit.num} — ${esc(unit.name)}</div><div class="unit-type">${esc(unit.area)} · ${unit.type}</div><div class="unit-limit">${unit.type==='freezer'?'Legal max: -18°C':'Legal max: 8°C'} · Target: ≤${unit.max}°C</div>`
+    card.appendChild(uhdr)
+
+    const ubody=el('div','unit-body')
+    const trow=el('div','temp-row')
+    const logbtn=el('button','log-btn'+(isLogged?' logged':''))
+    logbtn.textContent=isLogged?'✓ Logged':'Log This Reading'
+    const updateLogBtn=()=>{
+      const cur=T.readings[unit.id]
+      const n=parseFloat(cur)
+      logbtn.disabled=isLogged||cur===undefined||cur===''||cur==='-'||isNaN(n)
+    }
+
+    const tw=el('div','temp-wrap')
+    const tinp=el('input','temp-inp'+(s!=='empty'?' '+s:''))
+    tinp.type='text';tinp.inputMode='text';tinp.autocomplete='off'
+    tinp.placeholder=unit.type==='freezer'?'-18.0':'0.0'
+    tinp.dataset.unit=unit.id
+    if(val===undefined&&unit.type==='freezer'&&!isLogged){T.readings[unit.id]='-'}
+    tinp.value=T.readings[unit.id]!==undefined?T.readings[unit.id]:''
+    if(isLogged)tinp.disabled=true
+    tinp.oninput=e=>{
+      // digits, one optional leading minus, one optional decimal — no re-render, keeps focus
+      let v=e.target.value.replace(/[^0-9.\-]/g,'')
+      if(v.indexOf('-')>0) v=v.replace(/-/g,'')
+      const firstDot=v.indexOf('.')
+      if(firstDot>=0) v=v.slice(0,firstDot+1)+v.slice(firstDot+1).replace(/\./g,'')
+      e.target.value=v
+      T.readings[unit.id]=v
+      const n=parseFloat(v)
+      const ns=isNaN(n)?'empty':getTempStatus(unit,v)
+      tinp.classList.remove('ok','warn','danger');card.classList.remove('ok','warn','danger')
+      if(ns!=='empty'){tinp.classList.add(ns);card.classList.add(ns)}
+      chip.className='status-chip '+(ns==='ok'?'chip-ok':ns==='warn'?'chip-warn':ns==='danger'?'chip-danger':'chip-empty')
+      chip.textContent=ns==='ok'?'✓ OK':ns==='warn'?'⚠ CHECK':ns==='danger'?'✕ ACTION':'—'
+      actWrap.style.display=(ns==='warn'||ns==='danger')?'block':'none'
+      updateLogBtn();updateSubmit()
+    }
+    const tu=el('span','temp-unit');tu.textContent='°C'
+    tw.appendChild(tinp);tw.appendChild(tu)
+
+    var chip=el('div','status-chip '+(s==='ok'?'chip-ok':s==='warn'?'chip-warn':s==='danger'?'chip-danger':'chip-empty'))
+    chip.textContent=s==='ok'?'✓ OK':s==='warn'?'⚠ CHECK':s==='danger'?'✕ ACTION':'—'
+    trow.appendChild(tw);trow.appendChild(chip)
+    ubody.appendChild(trow)
+    const noteDiv=el('div','unit-limit');noteDiv.style.marginBottom='6px';noteDiv.textContent=unit.note||''
+    ubody.appendChild(noteDiv)
+
+    // Corrective action box is always built and shown/hidden in place, so typing is never interrupted
+    const actWrap=el('div');actWrap.style.display=((s==='warn'||s==='danger')&&!isLogged)?'block':'none'
+    const al=el('span','action-lbl');al.textContent='⚠ Corrective Action Required'
+    const ai=el('textarea','action-inp');ai.placeholder='Describe action taken…';ai.value=action
+    ai.oninput=e=>{T.actions[unit.id]=e.target.value}
+    actWrap.appendChild(al);actWrap.appendChild(ai);ubody.appendChild(actWrap)
+
+    updateLogBtn()
+    logbtn.onclick=()=>logSingleTemp(unit)
+    ubody.appendChild(logbtn)
+
+    const ll=el('div','last-log')
+    const lastEntry=T.unitHist[unit.id]?.[0]
+    ll.textContent=lastEntry?`Last: ${new Date(lastEntry.logged_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short'})} ${new Date(lastEntry.logged_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} — ${lastEntry.temperature}°C by ${lastEntry.staff_name||'?'}`:'No logs yet today'
+    ubody.appendChild(ll)
+    card.appendChild(ubody);grid.appendChild(card)
+  })
+  app.appendChild(grid)
+
+  const subbar=el('div','submit-bar')
+  const sum=el('div','submit-sum')
+  sum.innerHTML=`<strong>${logged}/${units.length}</strong> units logged this ${T.session} service`
+  const filledCount=units.filter(u=>{const r=T.readings[u.id];return r!==undefined&&r!==''&&r!=='-'&&!isNaN(parseFloat(r))}).length
+  const subbtn=el('button','submit-all')
+  updateSubmit=()=>{const fc=units.filter(u=>{const r=T.readings[u.id];return r!==undefined&&r!==''&&r!=='-'&&!isNaN(parseFloat(r))&&!T.submitted[u.id]}).length;subbtn.disabled=fc===0}
+  subbtn.textContent=`Submit All ${areaLabel(T.tab).replace(/^\S+\s/,'')} Readings`
+  updateSubmit()
+  subbtn.onclick=()=>logAllTemps(units)
+  subbar.appendChild(sum);subbar.appendChild(subbtn);app.appendChild(subbar)
+}
+
+function tempsRenderHistory(app,T){
+  if(!T.histFrom){const to=new Date();const from=new Date(to-29*86400000);T.histTo=localDateStr(to);T.histFrom=localDateStr(from)}
+  const wrap=el('div')
+  const filterRow=el('div','mod-form-grid')
+  filterRow.appendChild(modField('From',modInput(T.histFrom,v=>{T.histFrom=v;T.histLoaded=false;render()},'','date')))
+  filterRow.appendChild(modField('To',modInput(T.histTo,v=>{T.histTo=v;T.histLoaded=false;render()},'','date')))
+  const histAreas=[...new Set(UNITS.map(u=>u.area))]
+  filterRow.appendChild(modField('Area',modSelect(T.histArea,[['all','All'],...histAreas.map(a=>[a,areaLabel(a).replace(/^\S+\s/,'')])],v=>{T.histArea=v;render()})))
+  wrap.appendChild(filterRow)
+
+  if(!T.histLoaded&&!T.histLoading) tempsLoadHistory(T)
+  if(T.histLoading){const e=el('div','empty-state');e.textContent='Loading…';wrap.appendChild(e);app.appendChild(wrap);return}
+  if(!T.histLoaded){app.appendChild(wrap);return}
+
+  const rows=T.histArea==='all'?T.histRows:T.histRows.filter(r=>r.area===T.histArea)
+  const dates=[]
+  const d0=new Date(T.histFrom+'T12:00:00'),d1=new Date(T.histTo+'T12:00:00')
+  for(let d=new Date(d1);d>=d0;d.setDate(d.getDate()-1))dates.push(localDateStr(d))
+  const byDate={}
+  rows.forEach(r=>{(byDate[r.log_date]=byDate[r.log_date]||[]).push(r)})
+  const loggedDays=dates.filter(d=>byDate[d]&&byDate[d].length).length
+  const summary=el('div','mod-banner')
+  summary.textContent=`${loggedDays} of ${dates.length} days in this range have at least one reading logged.`
+  wrap.appendChild(summary)
+
+  dates.forEach(date=>{
+    const dayRows=byDate[date]
+    const dh=el('div','mod-section-hdr')
+    const niceDate=new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})
+    dh.textContent=dayRows?`${niceDate} — ${dayRows.length} reading${dayRows.length===1?'':'s'}`:`${niceDate} — no readings logged`
+    if(!dayRows)dh.style.color='var(--muted)'
+    wrap.appendChild(dh)
+    if(!dayRows)return
+    dayRows.sort((a,b)=>a.unit_name.localeCompare(b.unit_name)).forEach(r=>{
+      const unit=UNITS.find(u=>u.id===r.unit_id)
+      const status=unit?getTempStatus(unit,r.temperature):'ok'
+      const card=el('div','mod-card h-row')
+      card.innerHTML=`<div><div class="h-name">${esc(r.unit_name)} <span class="h-meta">— ${esc(r.session)}</span></div><div class="h-meta">${esc(r.staff_name||'—')}${r.corrective_action?' · '+esc(r.corrective_action):''}</div></div><div class="h-temp ${status}">${r.temperature}°C</div>`
+      wrap.appendChild(card)
+    })
+  })
+  app.appendChild(wrap)
+}
+async function tempsLoadHistory(T){
+  if(!db){T.histRows=[];T.histLoaded=true;return}
+  T.histLoading=true;render()
+  const{data}=await db.from(TEMP_TABLE).select('*').gte('log_date',T.histFrom).lte('log_date',T.histTo).order('log_date',{ascending:false})
+  T.histRows=data||[]
+  T.histLoaded=true;T.histLoading=false;render()
+}
+
+// ============================================================
+// PROBE CALIBRATION
+// ============================================================
+const CAL_ICE_MIN=-1,CAL_ICE_MAX=1
+const CAL_BOIL_MIN=99,CAL_BOIL_MAX=101
+
+async function tempsLoadCalibration(T){
+  if(T.calLoading)return
+  if(!db){T.calItems=[];T.calLoaded=true;return}
+  T.calLoading=true;render()
+  const{data}=await db.from(CAL_TABLE).select('*').order('logged_at',{ascending:false}).limit(60)
+  T.calItems=data||[]
+  T.calLoaded=true;T.calLoading=false;render()
+}
+
+async function tempsSaveCalibration(){
+  const T=G.temps,d=T.calDraft
+  if(!db){alert('Not connected to the database yet.');return}
+  if(!d.probe_name.trim()){alert('Enter a probe name/ID.');return}
+  if(!d.staff_name.trim()){alert('Please enter your name.');return}
+  const ice=parseFloat(d.ice_temp),boil=parseFloat(d.boil_temp)
+  if(isNaN(ice)||isNaN(boil)){alert('Enter both the ice water and boiling water readings.');return}
+  const icePass=ice>=CAL_ICE_MIN&&ice<=CAL_ICE_MAX
+  const boilPass=boil>=CAL_BOIL_MIN&&boil<=CAL_BOIL_MAX
+  const overallPass=icePass&&boilPass
+  if(!overallPass&&!(d.corrective_action||'').trim()){alert('This probe failed calibration — describe the corrective action (e.g. recalibrated, taken out of service, replaced) before saving.');return}
+  T.calSaving=true;render()
+  const row={probe_name:d.probe_name.trim(),ice_water_temp:ice,boiling_water_temp:boil,ice_pass:icePass,boil_pass:boilPass,overall_pass:overallPass,corrective_action:d.corrective_action||null,staff_name:d.staff_name.trim(),notes:d.notes||null,logged_at:new Date().toISOString(),log_date:todayStr()}
+  const{error}=await db.from(CAL_TABLE).insert(row)
+  T.calSaving=false
+  if(error){alert('Error: '+error.message);render();return}
+  T.calDraft={probe_name:d.probe_name,ice_temp:'',boil_temp:'',staff_name:d.staff_name,notes:'',corrective_action:''}
+  T.calItems.unshift(row)
+  render()
+}
+
+function tempsRenderCalibration(app,T){
+  const d=T.calDraft
+  const wrap=el('div')
+  const lb=el('div','law')
+  lb.innerHTML='<strong>UK Law:</strong> Check every probe thermometer weekly. Ice water should read 0°C (±1°C) · Boiling water should read 100°C (±1°C) · If a probe fails, take it out of service and log the corrective action. Keep records 3 months minimum.'
+  wrap.appendChild(lb)
+
+  const form=el('div','mod-card')
+  const grid=el('div','mod-form-grid')
+  grid.appendChild(modField('Probe name / ID',modInput(d.probe_name,v=>{d.probe_name=v},'e.g. Kitchen Probe 1')))
+  grid.appendChild(modField('Logged by',modInput(d.staff_name,v=>{d.staff_name=v},'Your name')))
+  form.appendChild(grid)
+
+  const calState=()=>{const iceN=parseFloat(d.ice_temp),boilN=parseFloat(d.boil_temp);return{iceN,boilN,icePass:!isNaN(iceN)&&iceN>=CAL_ICE_MIN&&iceN<=CAL_ICE_MAX,boilPass:!isNaN(boilN)&&boilN>=CAL_BOIL_MIN&&boilN<=CAL_BOIL_MAX}}
+  const calChips={}
+  const calTempField=(label,key,placeholder)=>{
+    const wrapEl=el('div')
+    const inp=el('input','mod-input');inp.type='text';inp.inputMode='text';inp.autocomplete='off'
+    inp.placeholder=placeholder;inp.value=d[key]||''
+    const chip=el('div','status-chip');chip.style.cssText='margin-top:6px;display:none'
+    calChips[key]=chip
+    inp.oninput=e=>{
+      let v=e.target.value.replace(/[^0-9.\-]/g,'')
+      if(v.indexOf('-')>0)v=v.replace(/-/g,'')
+      const fd=v.indexOf('.')
+      if(fd>=0)v=v.slice(0,fd+1)+v.slice(fd+1).replace(/\./g,'')
+      e.target.value=v;d[key]=v;refreshCal()
+    }
+    wrapEl.appendChild(modField(label,inp));wrapEl.appendChild(chip)
+    return wrapEl
+  }
+  const grid2=el('div','mod-form-grid')
+  grid2.appendChild(calTempField('Ice water reading (°C) — target 0°C ±1','ice_temp','0.0'))
+  grid2.appendChild(calTempField('Boiling water reading (°C) — target 100°C ±1','boil_temp','100.0'))
+  form.appendChild(grid2)
+
+  const caWrap=el('div');caWrap.style.display='none'
+  const lCA=el('span','action-lbl');lCA.textContent='Corrective action (required — probe failed)'
+  const tCA=el('textarea','action-inp')
+  tCA.placeholder='e.g. Taken out of service, recalibrated against reference probe, replaced with spare…'
+  tCA.value=d.corrective_action||'';tCA.oninput=()=>{d.corrective_action=tCA.value}
+  caWrap.appendChild(lCA);caWrap.appendChild(tCA)
+  form.appendChild(caWrap)
+
+  const refreshCal=()=>{
+    const s=calState()
+    const setChip=(chip,n,pass)=>{if(isNaN(n)){chip.style.display='none';return}chip.style.display='inline-block';chip.className='status-chip '+(pass?'chip-ok':'chip-danger');chip.textContent=pass?'✓ Pass':'✕ Fail'}
+    setChip(calChips.ice_temp,s.iceN,s.icePass)
+    setChip(calChips.boil_temp,s.boilN,s.boilPass)
+    const bothEntered=!isNaN(s.iceN)&&!isNaN(s.boilN)
+    caWrap.style.display=(bothEntered&&!(s.icePass&&s.boilPass))?'block':'none'
+  }
+  refreshCal()
+
+  const lNotes2=el('span','field-label');lNotes2.textContent='Notes (optional)'
+  const tNotes2=el('textarea','action-inp');tNotes2.style.height='50px'
+  tNotes2.value=d.notes||'';tNotes2.oninput=()=>{d.notes=tNotes2.value}
+  form.appendChild(lNotes2);form.appendChild(tNotes2)
+
+  const acts=el('div','mod-actions')
+  const save=el('button','mod-btn');save.textContent=T.calSaving?'Saving…':'Log Calibration Check';save.disabled=T.calSaving
+  save.onclick=tempsSaveCalibration
+  acts.appendChild(save);form.appendChild(acts)
+  wrap.appendChild(form)
+
+  if(!T.calLoaded&&!T.calLoading)tempsLoadCalibration(T)
+  const sh=el('div','mod-section-hdr');sh.textContent='Recent checks';wrap.appendChild(sh)
+  if(T.calLoading){const e=el('div','mod-empty');e.textContent='Loading…';wrap.appendChild(e)}
+  else if(!T.calItems.length){const e=el('div','mod-empty');e.textContent='No calibration checks logged yet';wrap.appendChild(e)}
+  else T.calItems.forEach(r=>{
+    const c=el('div','mod-card'+(r.overall_pass?'':' warn'))
+    const when=new Date(r.logged_at)
+    c.innerHTML=`<div class="mod-card-hdr"><div><div class="mod-card-title">${esc(r.probe_name)}</div><div class="mod-card-sub">${when.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})} ${when.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} · ${esc(r.staff_name||'—')}</div></div><span class="mod-pill ${r.overall_pass?'green':'red'}">${r.overall_pass?'✓ Pass':'✕ Fail'}</span></div><div class="h-meta" style="margin-top:6px">Ice: ${r.ice_water_temp}°C ${r.ice_pass?'✓':'✕'} · Boiling: ${r.boiling_water_temp}°C ${r.boil_pass?'✓':'✕'}</div>${r.corrective_action?`<div class="h-meta" style="color:var(--warn);margin-top:4px">Action: ${esc(r.corrective_action)}</div>`:''}${r.notes?`<div class="h-meta" style="margin-top:4px">${esc(r.notes)}</div>`:''}`
+    wrap.appendChild(c)
+  })
+  app.appendChild(wrap)
+}
+
+async function logSingleTemp(unit){
+  const T=G.temps
+  if(!db){alert('Not connected to the database yet.');return}
+  const val=T.readings[unit.id]
+  if(!val||val==='-')return
+  if(!T.staffName.trim()){alert('Please enter your name.');return}
+  const s=getTempStatus(unit,val)
+  if((s==='warn'||s==='danger')&&!T.actions[unit.id]?.trim()){alert('Please add corrective action for '+unit.name);return}
+  const row={unit_id:unit.id,unit_name:unit.name,area:unit.area,session:T.session,temperature:parseFloat(val),corrective_action:T.actions[unit.id]||null,staff_name:T.staffName.trim(),logged_at:new Date().toISOString(),log_date:todayStr()}
+  const{error}=await db.from(TEMP_TABLE).insert(row)
+  if(error){alert('Error: '+error.message);return}
+  T.submitted[unit.id]=true
+  if(!T.unitHist[unit.id])T.unitHist[unit.id]=[]
+  T.unitHist[unit.id].unshift(row);render()
+}
+
+async function logAllTemps(units){
+  const T=G.temps
+  if(!db){alert('Not connected to the database yet.');return}
+  if(!T.staffName.trim()){alert('Please enter your name.');return}
+  const toLog=units.filter(u=>T.readings[u.id]&&T.readings[u.id]!=='-'&&!isNaN(parseFloat(T.readings[u.id]))&&!T.submitted[u.id])
+  for(const u of toLog){
+    const s=getTempStatus(u,T.readings[u.id])
+    if((s==='warn'||s==='danger')&&!T.actions[u.id]?.trim()){alert('Add corrective action for '+u.name);return}
+  }
+  const rows=toLog.map(u=>({unit_id:u.id,unit_name:u.name,area:u.area,session:T.session,temperature:parseFloat(T.readings[u.id]),corrective_action:T.actions[u.id]||null,staff_name:T.staffName.trim(),logged_at:new Date().toISOString(),log_date:todayStr()}))
+  if(!rows.length)return
+  const{error}=await db.from(TEMP_TABLE).insert(rows)
+  if(error){alert('Error: '+error.message);return}
+  rows.forEach(r=>{T.submitted[r.unit_id]=true;if(!T.unitHist[r.unit_id])T.unitHist[r.unit_id]=[];T.unitHist[r.unit_id].unshift(r)})
+  render()
+}
+
+async function init(){
+  render()
+  if(!db)return
+  const{data}=await db.from(TEMP_TABLE).select('*').eq('log_date',todayStr()).order('logged_at',{ascending:false})
+  ;(data||[]).forEach(row=>{if(!G.temps.unitHist[row.unit_id])G.temps.unitHist[row.unit_id]=[];G.temps.unitHist[row.unit_id].push(row)})
+  render()
+  db.channel('likklebit-temps').on('postgres_changes',{event:'INSERT',schema:'public',table:TEMP_TABLE},p=>{const r=p.new;if(!G.temps.unitHist[r.unit_id])G.temps.unitHist[r.unit_id]=[];G.temps.unitHist[r.unit_id].unshift(r);const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}).subscribe()
+}
+init()
+</script>
+</body>
+</html>
